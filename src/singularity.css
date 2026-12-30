@@ -1,0 +1,69 @@
+:root {
+  color-scheme: dark;
+  --bg: #090f1d;
+  --panel: #151f35ed;
+  --line: #405475;
+  --text: #f2f6ff;
+  --muted: #b3c5e1;
+  --accent: #88ccff;
+  --hover: #253e64;
+}
+:root.light {
+  color-scheme: light;
+  --bg: #f5f8ff;
+  --panel: #ffffffed;
+  --line: #a4b9d4;
+  --text: #142a48;
+  --muted: #445977;
+  --accent: #1654a3;
+  --hover: #deedff;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--text);
+  background: radial-gradient(ellipse at 15% 15%, #3176e342, transparent 56%),
+              radial-gradient(ellipse at 90% 80%, #7445cd38, transparent 52%), var(--bg);
+  font: 17px/1.5 system-ui, sans-serif;
+}
+header, header span, #results button, #actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header, #results button { justify-content: space-between }
+header { padding: clamp(16px, 4vw, 40px); font-weight: 600 }
+header i {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  box-shadow: inset 3px 1px 5px var(--accent), 0 0 16px #5889e3;
+}
+main { width: min(91%, 720px); margin: auto; padding: 3svh 0 8svh; transition: padding .25s ease }
+main[data-stage=idle] { padding-top: 24svh }
+label { display: block; margin-bottom: 14px; letter-spacing: .14em; text-transform: uppercase; font-size: .82rem }
+input, button, article {
+  color: inherit;
+  font: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+input { width: 100%; font-size: clamp(20px, 4vw, 32px); padding: 22px; box-shadow: 0 12px 50px #05091422 }
+button { cursor: pointer; padding: 11px 16px; overflow-wrap: anywhere }
+button:hover, button[aria-pressed=true] { background: var(--hover); border-color: var(--accent) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+header button, #back { font-size: .9rem; font-weight: 400; border-radius: 32px }
+small, p, input::placeholder { color: var(--muted) }
+#hint { font-size: .94rem }
+#results button { width: 100%; margin: 10px 0; text-align: left; padding: 18px }
+small { text-align: right }
+article { padding: clamp(16px, 4vw, 32px); margin-top: 24px; overflow-wrap: anywhere }
+h1 { margin: .5em 0 0 }
+#context { margin: 0 0 24px }
+#actions { flex-wrap: wrap }
+#output { white-space: pre-wrap; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line) }
+@media (prefers-reduced-motion: reduce) { main { transition: none } }
