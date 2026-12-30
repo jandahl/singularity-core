@@ -1,0 +1,19 @@
+name: Browser tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run browser suite
+        run: |
+          python3 -m http.server 8764 --bind 127.0.0.1 &
+          trap 'kill "$!"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8764/ >/dev/null
+          google-chrome --headless --disable-gpu --virtual-time-budget=10000 \
+            --dump-dom http://127.0.0.1:8764/tests/ > "$RUNNER_TEMP/results.html"
+          sed -n '/<pre>/,/<\/pre>/p' "$RUNNER_TEMP/results.html"
+          grep -q '^PASS</pre>' "$RUNNER_TEMP/results.html"
