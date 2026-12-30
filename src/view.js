@@ -12,19 +12,19 @@ function createMarkup(root, options) {
     <input id="${id}-query" data-sg="query" type="text" autocomplete="off"
       spellcheck="false" aria-describedby="${id}-hint">
     <p id="${id}-hint" data-sg="hint" role="status"></p>
-    <section data-sg="results" aria-label="Search results"></section>
+    <section data-sg="results"></section>
     <article hidden>
       <button type="button" data-sg="back"></button>
       <h1 tabindex="-1"></h1>
       <p data-sg="context"></p>
-      <div data-sg="actions" role="group" aria-label="Available actions"></div>
+      <div data-sg="actions" role="group"></div>
       <section data-sg="output" aria-live="polite" hidden></section>
     </article>`
   root.querySelector('label').textContent = options.label ?? 'Search'
   root.querySelector('input').placeholder = options.placeholder ?? 'Start typing…'
 }
 
-export function createView(root, options) {
+export function createView(root, options, messages) {
   const generated = !root.innerHTML.trim()
   if (generated) createMarkup(root, options)
   const find = name => {
@@ -38,6 +38,10 @@ export function createView(root, options) {
   if (!card || !title) throw new Error('Expected an article and h1 in Singularity root')
   const back = find('back'), context = find('context')
   const actions = find('actions'), output = find('output')
+  if (generated || options.messages) {
+    results.setAttribute('aria-label', messages.results)
+    actions.setAttribute('aria-label', messages.actions)
+  }
   root.classList.add('singularity')
 
   function stage(name, active) {
@@ -46,7 +50,7 @@ export function createView(root, options) {
     results.hidden = !card.hidden
     output.hidden = name !== 'workspace'
     if (output.hidden) output.replaceChildren()
-    back.textContent = output.hidden ? '← Results' : '← Details'
+    back.textContent = output.hidden ? messages.backResults : messages.backDetails
     hint.textContent = ''
     for (const button of actions.children) {
       button.setAttribute('aria-pressed', String(button === active))
@@ -55,7 +59,7 @@ export function createView(root, options) {
 
   function describeResults() {
     const count = results.childElementCount
-    hint.textContent = count ? count + ' available · ↑ ↓ to move · Enter to open' : 'No matches'
+    hint.textContent = count ? messages.count(count) : messages.empty
   }
 
   function button(content, onClick) {
@@ -67,6 +71,7 @@ export function createView(root, options) {
   }
 
   function clear() {
+    results.inert = false
     stage('idle')
     results.replaceChildren()
     actions.replaceChildren()

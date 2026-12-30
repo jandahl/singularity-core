@@ -2,13 +2,24 @@ import { navigation } from './navigation.js'
 import { createTasks } from './tasks.js'
 import { createView, renderResult } from './view.js'
 
+const DEFAULT_DELAY_MS = 180
+export const englishMessages = {
+  results: 'Search results', actions: 'Available actions',
+  backResults: '← Results', backDetails: '← Details',
+  count: n => n + ' available · ↑ ↓ to move · Enter to open',
+  empty: 'No matches', searching: 'Searching…', loading: 'Loading…',
+  searchError: 'Search failed. Press Enter to retry.',
+  actionError: 'Action failed. Select it again to retry.'
+}
+
 const instances = new WeakMap()
 
 export function mount(root, provider, options = {}) {
   instances.get(root)?.destroy()
-  const { delay = 180, renderResult: row = renderResult, renderOutput = String } =
+  const { delay = DEFAULT_DELAY_MS, renderResult: row = renderResult, renderOutput = String } =
     typeof options === 'number' ? { delay: options } : options
-  const view = createView(root, options)
+  const messages = { ...englishMessages, ...options.messages }
+  const view = createView(root, options, messages)
   const { input, hint, results, title, actions, output, back, stage, describeResults } = view
   const tasks = createTasks()
   const lifetime = new AbortController()
@@ -18,7 +29,9 @@ export function mount(root, provider, options = {}) {
   function search(event) {
     const signal = tasks.start()
     const query = input.value.trim()
-    results.replaceChildren()
+    const retain = options.retainResults && query && root.dataset.stage === 'searching' && results.childElementCount
+    results.inert = Boolean(retain)
+    if (!retain) results.replaceChildren()
     actions.replaceChildren()
     origin = active = null
     stage(query ? 'searching' : 'idle')
@@ -27,8 +40,8 @@ export function mount(root, provider, options = {}) {
       return
     }
     if (event?.isComposing) return
-    hint.textContent = 'Searching…'
     tasks.schedule(delay, async () => {
+      hint.textContent = messages.searching
       try {
         const items = await provider.search(query, signal)
         if (signal.aborted) return
@@ -36,10 +49,14 @@ export function mount(root, provider, options = {}) {
         for (const item of items) {
           rows.append(view.button(row(item, doc), button => select(item, button)))
         }
+        results.inert = false
         results.replaceChildren(rows)
         describeResults()
       } catch {
-        if (!signal.aborted) hint.textContent = 'Search failed. Press Enter to retry.'
+        if (signal.aborted) return
+        results.inert = false
+        results.replaceChildren()
+        hint.textContent = messages.searchError
       }
     })
   }
@@ -59,13 +76,13 @@ export function mount(root, provider, options = {}) {
     const signal = tasks.start()
     active = tool
     stage('workspace', active)
-    output.textContent = 'Loading…'
+    output.textContent = messages.loading
     try {
       const value = await provider.run(item, actionId, signal)
       if (signal.aborted) return
       output.replaceChildren(renderOutput(value, { item, actionId, signal, document: doc }))
     } catch {
-      if (!signal.aborted) output.textContent = 'Action failed. Select it again to retry.'
+      if (!signal.aborted) output.textContent = messages.actionError
     }
   }
 

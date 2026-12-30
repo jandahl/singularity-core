@@ -8,7 +8,7 @@ export function navigation({ input, results, card, back }, search) {
       else back.click()
       return
     }
-    if (results.hidden) return
+    if (results.hidden || results.inert) return
     if (event.target === input && event.key === 'Enter') {
       event.preventDefault()
       if (results.firstChild) results.firstChild.click()
