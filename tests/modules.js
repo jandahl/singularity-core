@@ -19,6 +19,8 @@ export async function testModules(check) {
   const first = mount(left, provider, {
     delay: 0,
     label: 'Left',
+    retainResults: true,
+    messages: { backResults: 'Tilbage', count: n => String(n) },
     renderResult: item => 'Choose ' + item.label,
     renderOutput(value, { document, actionId }) {
       const element = document.createElement('em')
@@ -36,7 +38,12 @@ export async function testModules(check) {
   await new Promise(resolve => setTimeout(resolve, 20))
   const row = left.querySelector('[data-sg=results] button')
   check(row.textContent === 'Choose test' && right.dataset.stage === 'idle', 'Custom row and isolated state')
-  row.click()
+  check(left.querySelector('[data-sg=hint]').textContent === '1', 'Custom count')
+  input.dispatchEvent(new Event('input'))
+  check(row.isConnected && row.parentElement.inert, 'Previous rows are inert during debounce')
+  await new Promise(resolve => setTimeout(resolve, 20))
+  left.querySelector('[data-sg=results] button').click()
+  check(left.querySelector('[data-sg=back]').textContent === 'Tilbage', 'Custom back label')
   const [slow, fast] = left.querySelectorAll('[data-sg=actions] button')
   slow.click()
   fast.click()

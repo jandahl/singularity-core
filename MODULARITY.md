@@ -67,3 +67,12 @@ The stylesheet targets descendants of `.singularity`. Override `--sg-bg`, `--sg-
 The original numeric delay argument still works. Existing markup with query, hint, results, back, context, actions and output IDs plus article and h1 is recognized. It remains in place on teardown. For multiple panels, replace that markup with empty roots and move labels and placeholders to mount options. Update custom CSS from global IDs to scoped selectors such as `.singularity [data-sg=results]`. Load sample.css separately if keeping the full-page atlas design.
 
 Run the browser suite after upgrades. [Module checks](tests/modules.js) cover independent instances, rendering, late responses, teardown and compatibility. Each consuming project should also exercise its own provider and page using its pinned core revision.
+
+## v0.1.0
+
+Pass a partial `messages` object to mount to override the exported
+`englishMessages` defaults per instance. Use strings except for `count(n)`,
+which returns the result announcement. Supply the input label, placeholder
+and provider hint separately. Set `retainResults: true` to keep previous
+rows visible but inert until the next search settles. Clearing is immediate.
+Releases use annotated `vMAJOR.MINOR.PATCH` tags on tested main commits.
