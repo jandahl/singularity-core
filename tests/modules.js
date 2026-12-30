@@ -60,6 +60,29 @@ export async function testModules(check) {
   next.destroy()
   check(!left.childElementCount && right.querySelector('input'), 'Destroy is repeatable and local')
   second.destroy()
+  const modal = mount(left, {
+    ...provider, search: () => ({ notice: 'Partial', items: [{
+      label: 'Star', actions: [{ label: 'Explore', id: 'fast', presentation: 'fullscreen' }]
+    }] })
+  }, { modal: true, delay: 0, messages: { backResults: 'Return' }, renderDetails: () => '<literal>' })
+  const field = left.querySelector('input')
+  field.value = 'star'
+  field.dispatchEvent(new Event('input'))
+  await new Promise(resolve => setTimeout(resolve, 20))
+  const row = left.querySelector('button')
+  check(left.textContent.includes('Partial'), 'Provider notice')
+  row.click()
+  const dialog = left.querySelector('dialog')
+  const back = dialog.querySelector('button')
+  check(dialog.open && back.textContent === 'Return' && dialog.textContent.includes('<literal>'), 'Localized modal')
+  const tool = dialog.querySelector('[data-sg=actions] button')
+  tool.click()
+  check(tool.parentNode.hidden && document.activeElement === back, 'Fullscreen tool')
+  back.click()
+  check(document.activeElement === tool, 'Restore tool')
+  back.click()
+  check(!dialog.open && document.activeElement === row, 'Restore result')
+  modal.destroy()
   left.innerHTML = `<input id="query"><p id="hint"></p><section id="results"></section>
     <article><button id="back"></button><h1 tabindex="-1"></h1><p id="context"></p>
     <div id="actions"></div><section id="output"></section></article>`

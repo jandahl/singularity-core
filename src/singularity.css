@@ -42,3 +42,28 @@
 .singularity [data-sg=context] { margin: 0 0 24px }
 .singularity [data-sg=actions] { flex-wrap: wrap }
 .singularity [data-sg=output] { white-space: pre-wrap; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--sg-line, #405475) }
+
+.singularity dialog[data-sg=dialog] {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: clamp(16px, 5vw, 64px);
+  border: none;
+  color: inherit;
+  background: var(--sg-glass, #0b1528dd);
+  overscroll-behavior: contain;
+}
+.singularity [data-sg=dialog]::backdrop { backdrop-filter: blur(26px) saturate(150%) }
+.singularity [data-sg=dialog] article {
+  max-width: 42rem;
+  margin: auto;
+  background: transparent;
+  border: none;
+}
+body:has([data-sg=dialog][open]) { overflow: hidden }
+@media (prefers-reduced-motion: no-preference) {
+  .singularity [data-sg=dialog][open] article { animation: sg-enter .22s ease-out }
+  @keyframes sg-enter { from { opacity: 0; transform: translateY(10px) } }
+}

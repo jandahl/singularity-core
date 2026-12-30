@@ -76,3 +76,13 @@ which returns the result announcement. Supply the input label, placeholder
 and provider hint separately. Set `retainResults: true` to keep previous
 rows visible but inert until the next search settles. Clearing is immediate.
 Releases use annotated `vMAJOR.MINOR.PATCH` tags on tested main commits.
+
+## Optional entry dialog
+
+Pass `modal: true` to open the article in a native full-screen dialog.
+Set `--sg-glass` to tint its background. Return text or inline DOM from
+`renderDetails(item, document)` for the context paragraph. An action with
+`presentation: 'fullscreen'` replaces details and actions until Back.
+Other actions show their output below the actions.
+
+A provider can return `{ items, notice }` instead of an array to announce partial results.
