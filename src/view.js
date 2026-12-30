@@ -1,0 +1,91 @@
+let serial = 0
+
+// Only static markup and generated IDs go through the HTML parser.
+function createMarkup(root, options) {
+  let id
+  do {
+    id = 'singularity-' + ++serial
+  } while (root.ownerDocument.getElementById(id + '-query') ||
+           root.ownerDocument.getElementById(id + '-hint'))
+  root.innerHTML = `
+    <label for="${id}-query"></label>
+    <input id="${id}-query" data-sg="query" type="text" autocomplete="off"
+      spellcheck="false" aria-describedby="${id}-hint">
+    <p id="${id}-hint" data-sg="hint" role="status"></p>
+    <section data-sg="results" aria-label="Search results"></section>
+    <article hidden>
+      <button type="button" data-sg="back"></button>
+      <h1 tabindex="-1"></h1>
+      <p data-sg="context"></p>
+      <div data-sg="actions" role="group" aria-label="Available actions"></div>
+      <section data-sg="output" aria-live="polite" hidden></section>
+    </article>`
+  root.querySelector('label').textContent = options.label ?? 'Search'
+  root.querySelector('input').placeholder = options.placeholder ?? 'Start typing…'
+}
+
+export function createView(root, options) {
+  const generated = !root.innerHTML.trim()
+  if (generated) createMarkup(root, options)
+  const find = name => {
+    const element = root.querySelector(`[data-sg="${name}"], #${name}`)
+    if (!element) throw new Error('Missing Singularity element: ' + name)
+    element.dataset.sg = name
+    return element
+  }
+  const input = find('query'), hint = find('hint'), results = find('results')
+  const card = root.querySelector('article'), title = root.querySelector('h1')
+  if (!card || !title) throw new Error('Expected an article and h1 in Singularity root')
+  const back = find('back'), context = find('context')
+  const actions = find('actions'), output = find('output')
+  root.classList.add('singularity')
+
+  function stage(name, active) {
+    root.dataset.stage = name
+    card.hidden = name === 'idle' || name === 'searching'
+    results.hidden = !card.hidden
+    output.hidden = name !== 'workspace'
+    if (output.hidden) output.replaceChildren()
+    back.textContent = output.hidden ? '← Results' : '← Details'
+    hint.textContent = ''
+    for (const button of actions.children) {
+      button.setAttribute('aria-pressed', String(button === active))
+    }
+  }
+
+  function describeResults() {
+    const count = results.childElementCount
+    hint.textContent = count ? count + ' available · ↑ ↓ to move · Enter to open' : 'No matches'
+  }
+
+  function button(content, onClick) {
+    const element = root.ownerDocument.createElement('button')
+    element.type = 'button'
+    element.append(content)
+    element.onclick = () => onClick(element)
+    return element
+  }
+
+  function clear() {
+    stage('idle')
+    results.replaceChildren()
+    actions.replaceChildren()
+    title.textContent = context.textContent = ''
+    root.classList.remove('singularity')
+    delete root.dataset.stage
+    if (generated) root.replaceChildren()
+  }
+
+  return { input, hint, results, card, title, back, context, actions, output,
+    stage, describeResults, button, clear }
+}
+
+export function renderResult(item, doc) {
+  const row = doc.createDocumentFragment()
+  const label = doc.createElement('strong')
+  const context = doc.createElement('small')
+  label.textContent = item.label
+  context.textContent = item.context
+  row.append(label, context)
+  return row
+}

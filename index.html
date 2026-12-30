@@ -4,29 +4,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Singularity · Field atlas</title>
 <link rel="stylesheet" href="./src/singularity.css">
+<link rel="stylesheet" href="./sample.css">
 <header>
   <span><i aria-hidden="true"></i> Singularity</span>
   <button id="theme" aria-pressed="false">Light mode</button>
 </header>
-<main data-stage="idle">
-  <label for="query">Field atlas</label>
-  <input id="query" type="text" autofocus autocomplete="off" spellcheck="false"
-    placeholder="Search the sky…" aria-describedby="hint">
-  <p id="hint" role="status"></p>
-  <section id="results" aria-label="Search results"></section>
-  <article hidden>
-    <button id="back"></button>
-    <h1 tabindex="-1"></h1>
-    <p id="context"></p>
-    <div id="actions" role="group" aria-label="Available actions"></div>
-    <section id="output" aria-live="polite" hidden></section>
-  </article>
-</main>
+<main></main>
 <script type="module">
   import { mount } from './src/singularity.js'
   import { atlas } from './sample.js'
 
-  mount(document.querySelector('main'), atlas)
+  mount(document.querySelector('main'), atlas, {
+    label: 'Field atlas',
+    placeholder: 'Search the sky…'
+  }).focus()
 
   const theme = document.querySelector('#theme')
   function setTheme(light) {

@@ -1,0 +1,51 @@
+:root {
+  color-scheme: dark;
+  --sg-bg: transparent;
+  --bg: #090f1d;
+  --sg-text: #f2f6ff;
+  --sg-accent: #88ccff;
+}
+:root.light {
+  color-scheme: light;
+  --bg: #f5f8ff;
+  --sg-panel: #ffffffed;
+  --sg-line: #a4b9d4;
+  --sg-text: #142a48;
+  --sg-muted: #445977;
+  --sg-accent: #1654a3;
+  --sg-hover: #deedff;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--sg-text);
+  background: radial-gradient(ellipse at 15% 15%, #3176e342, transparent 56%),
+              radial-gradient(ellipse at 90% 80%, #7445cd38, transparent 52%), var(--bg);
+  font: 17px/1.5 system-ui, sans-serif;
+}
+header, header span { display: flex; align-items: center; gap: 12px }
+header { justify-content: space-between; padding: clamp(16px, 4vw, 40px); font-weight: 600 }
+header i {
+  box-sizing: border-box;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 2px solid var(--sg-accent);
+  box-shadow: inset 3px 1px 5px var(--sg-accent), 0 0 16px #5889e3;
+}
+header button {
+  font: 400 .9rem/1.5 system-ui;
+  color: inherit;
+  background: var(--sg-panel, #151f35ed);
+  border: 1px solid var(--sg-line, #405475);
+  border-radius: 32px;
+  padding: 11px 16px;
+  cursor: pointer;
+}
+header button:hover, header button[aria-pressed=true] {
+  background: var(--sg-hover, #253e64);
+  border-color: var(--sg-accent);
+}
+main { width: min(91%, 720px); margin: auto; padding: 3svh 0 8svh; transition: padding .25s ease }
+main[data-stage=idle] { padding-top: 24svh }
+@media (prefers-reduced-motion: reduce) { main { transition: none } }
