@@ -20,7 +20,7 @@ export function mount(root, provider, options = {}) {
     typeof options === 'number' ? { delay: options } : options
   const messages = { ...englishMessages, ...options.messages }
   const view = createView(root, options, messages)
-  const { input, hint, results, title, actions, output, back, stage, describeResults } = view
+  const { dialog, input, hint, results, title, actions, output, back, stage, describeResults } = view
   const tasks = createTasks()
   const lifetime = new AbortController()
   const doc = root.ownerDocument
@@ -43,7 +43,8 @@ export function mount(root, provider, options = {}) {
     tasks.schedule(delay, async () => {
       hint.textContent = messages.searching
       try {
-        const items = await provider.search(query, signal)
+        const response = await provider.search(query, signal)
+        const items = Array.isArray(response) ? response : response.items
         if (signal.aborted) return
         const rows = doc.createDocumentFragment()
         for (const item of items) {
@@ -51,7 +52,7 @@ export function mount(root, provider, options = {}) {
         }
         results.inert = false
         results.replaceChildren(rows)
-        describeResults()
+        describeResults(response.notice ?? '')
       } catch {
         if (signal.aborted) return
         results.inert = false
@@ -64,18 +65,24 @@ export function mount(root, provider, options = {}) {
   function select(item, button) {
     tasks.cancel()
     origin = button
-    stage('selected')
+    dialog?.setAttribute('aria-label', item.label)
     title.textContent = item.label
-    view.context.textContent = item.context
+    view.context.replaceChildren(options.renderDetails?.(item, doc) ?? item.context ?? '')
+    stage('selected')
+    if (dialog) dialog.scrollTop = 0
     actions.replaceChildren(...item.actions.map(action =>
-      view.button(action.label, tool => run(item, action.id, tool))))
+      view.button(action.label, tool => run(item, action, tool))))
     title.focus()
   }
 
-  async function run(item, actionId, tool) {
+  async function run(item, action, tool) {
+    const actionId = action.id
     const signal = tasks.start()
     active = tool
     stage('workspace', active)
+    const full = action.presentation === 'fullscreen'
+    view.context.hidden = actions.hidden = full
+    if (full) back.focus()
     output.textContent = messages.loading
     try {
       const value = await provider.run(item, actionId, signal)
@@ -89,6 +96,7 @@ export function mount(root, provider, options = {}) {
   function goBack() {
     tasks.cancel()
     if (!output.hidden) {
+      view.context.hidden = actions.hidden = false
       stage('selected')
       active.focus()
     } else {
@@ -102,6 +110,7 @@ export function mount(root, provider, options = {}) {
     if (lifetime.signal.aborted) return
     lifetime.abort()
     tasks.cancel()
+    view.context.hidden = actions.hidden = false
     view.clear()
     instances.delete(root)
   }
@@ -109,6 +118,10 @@ export function mount(root, provider, options = {}) {
   const listeners = { signal: lifetime.signal }
   input.addEventListener('input', search, listeners)
   input.addEventListener('compositionend', () => search(), listeners)
+  dialog?.addEventListener('cancel', event => {
+    event.preventDefault()
+    goBack()
+  }, listeners)
   back.addEventListener('click', goBack, listeners)
   root.addEventListener('keydown', navigation(view, search), listeners)
   const instance = { destroy, focus: () => input.focus() }

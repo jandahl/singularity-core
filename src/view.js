@@ -42,11 +42,21 @@ export function createView(root, options, messages) {
     results.setAttribute('aria-label', messages.results)
     actions.setAttribute('aria-label', messages.actions)
   }
+  const dialog = options.modal ? root.ownerDocument.createElement('dialog') : null
+  if (dialog) {
+    card.before(dialog)
+    dialog.append(card)
+    dialog.dataset.sg = 'dialog'
+  }
   root.classList.add('singularity')
 
   function stage(name, active) {
     root.dataset.stage = name
     card.hidden = name === 'idle' || name === 'searching'
+    if (dialog) {
+      if (card.hidden) dialog.close()
+      else if (!dialog.open) dialog.showModal()
+    }
     results.hidden = !card.hidden
     output.hidden = name !== 'workspace'
     if (output.hidden) output.replaceChildren()
@@ -57,9 +67,11 @@ export function createView(root, options, messages) {
     }
   }
 
-  function describeResults() {
+  let notice = ''
+  function describeResults(message = notice) {
+    notice = message
     const count = results.childElementCount
-    hint.textContent = count ? messages.count(count) : messages.empty
+    hint.textContent = [notice, count ? messages.count(count) : messages.empty].filter(Boolean).join(' · ')
   }
 
   function button(content, onClick) {
@@ -78,10 +90,11 @@ export function createView(root, options, messages) {
     title.textContent = context.textContent = ''
     root.classList.remove('singularity')
     delete root.dataset.stage
+    dialog?.replaceWith(card)
     if (generated) root.replaceChildren()
   }
 
-  return { input, hint, results, card, title, back, context, actions, output,
+  return { dialog, input, hint, results, card, title, back, context, actions, output,
     stage, describeResults, button, clear }
 }
 
