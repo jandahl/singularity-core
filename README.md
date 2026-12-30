@@ -23,10 +23,15 @@ Read the [interaction guide](INTERACTION.md) for the navigation rules and design
 
 ## Make it yours
 
-- Edit the title, label, placeholder and theme controls in [index.html](index.html). Preserve the element IDs and structure used by the shell.
-- Adjust palette variables and layout in [src/singularity.css](src/singularity.css).
-- Replace [sample.js](sample.js) with your own adapter and update the import and mount call in index.html. Keep application data and ranking in the adapter.
-- [src/singularity.js](src/singularity.js) owns focus, stages, debouncing, cancellation and rendering. Mount it once per page.
+Copy the [src directory](src/) into a static site. Add an empty container and load the stylesheet.
+
+```html
+<link rel="stylesheet" href="./src/singularity.css">
+<main id="search"></main>
+<script type="module" src="./app.js"></script>
+```
+
+Create `app.js` using the minimal adapter below. The [modularity guide](MODULARITY.md) covers custom rows, rich output, multiple instances, cleanup and migration. See [the embedded example](examples/embedded.html) for a working integration without the atlas.
 
 ### Minimal adapter
 
@@ -50,10 +55,10 @@ const echo = {
   }
 }
 
-mount(document.querySelector('main'), echo)
+mount(document.querySelector('#search'), echo, { label: 'Echo' })
 ```
 
-The optional third argument sets the debounce delay in milliseconds (default 180).
+The optional third argument accepts an options object or a debounce delay in milliseconds (default 180).
 
 | Member | Contract |
 | --- | --- |
@@ -61,10 +66,10 @@ The optional third argument sets the debounce delay in milliseconds (default 180
 | `search(query, signal)` | Receives trimmed, nonempty text. Returns an ordered array of items, possibly empty. Limit long lists here. |
 | Item | Stable string `id`, visible `label`, disambiguating `context`, ordered `actions`, plus any provider data |
 | Action | String `id` unique within the item and a short `label` |
-| `run(item, actionId, signal)` | Receives the original item and selected action ID. Returns plain text, including optional line breaks. |
+| `run(item, actionId, signal)` | Receives the original item and selected action ID. Returns text by default or data for a custom renderer. |
 
-Both methods may return promises. Pass the supplied AbortSignal to asynchronous work such as fetch. Throw on failure. The shell handles retries and ignores late responses. All returned strings render as text. Rich interactive workspaces require extending the output renderer.
+Both methods may return promises. Pass the supplied AbortSignal to asynchronous work such as fetch. Throw on failure. The shell handles retries and ignores late responses. The default renderer displays plain text. Supply `renderOutput` to build an interactive workspace.
 
 ## Check your changes
 
-Visit [the browser tests](http://127.0.0.1:8000/tests/) using the same server. Expect nine checks and PASS. The first checks exercise the sample data, so update them when replacing the adapter. Also try the keyboard walkthrough above, switch themes, and check a narrow viewport.
+Visit [the browser tests](http://127.0.0.1:8000/tests/) using the same server. Expect 16 checks and PASS. The first checks exercise the sample data, so update them when replacing the adapter. Also try the keyboard walkthrough above, switch themes, and check a narrow viewport.

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two independent searches</title>
+<link rel="stylesheet" href="../src/singularity.css">
+<style>
+  body { max-width: 46rem; margin: auto; padding: 1rem; font: 1rem system-ui }
+  .singularity { padding: 1rem; border-radius: 1rem; margin-bottom: 1rem }
+  #second { --sg-bg: #122e25; --sg-panel: #183c31; --sg-accent: #8de5bf }
+</style>
+<h1>Two independent searches</h1>
+<p>Enter text in each panel. Open a preview, then edit the other query.</p>
+<section id="first"></section>
+<section id="second"></section>
+<script type="module">
+  import { mount } from '../src/singularity.js'
+
+  const provider = {
+    hint: 'Try a short sentence.',
+    search: text => [{
+      id: text, label: text, context: 'Typed text',
+      actions: [{ id: 'preview', label: 'Preview' }]
+    }],
+    run: item => item.label
+  }
+
+  mount(document.querySelector('#first'), provider, { label: 'Plain text' })
+  mount(document.querySelector('#second'), provider, {
+    label: 'Interactive preview',
+    renderResult: item => 'Use “' + item.label + '”',
+    renderOutput(text, { document, signal }) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = text
+      button.setAttribute('aria-pressed', 'false')
+      button.addEventListener('click', () => {
+        const pressed = button.getAttribute('aria-pressed') === 'true'
+        button.setAttribute('aria-pressed', String(!pressed))
+        button.textContent = pressed ? text : text.toUpperCase()
+      }, { signal })
+      return button
+    }
+  })
+</script>
+</html>
