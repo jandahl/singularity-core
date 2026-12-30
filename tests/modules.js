@@ -69,9 +69,9 @@ export async function testModules(check) {
   field.value = 'star'
   field.dispatchEvent(new Event('input'))
   await new Promise(resolve => setTimeout(resolve, 20))
-  const row = left.querySelector('button')
+  const modalRow = left.querySelector('button')
   check(left.textContent.includes('Partial'), 'Provider notice')
-  row.click()
+  modalRow.click()
   const dialog = left.querySelector('dialog')
   const back = dialog.querySelector('button')
   check(dialog.open && back.textContent === 'Return' && dialog.textContent.includes('<literal>'), 'Localized modal')
@@ -81,7 +81,7 @@ export async function testModules(check) {
   back.click()
   check(document.activeElement === tool, 'Restore tool')
   back.click()
-  check(!dialog.open && document.activeElement === row, 'Restore result')
+  check(!dialog.open && document.activeElement === modalRow, 'Restore result')
   modal.destroy()
   left.innerHTML = `<input id="query"><p id="hint"></p><section id="results"></section>
     <article><button id="back"></button><h1 tabindex="-1"></h1><p id="context"></p>
