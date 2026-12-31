@@ -86,3 +86,24 @@ Set `--sg-glass` to tint its background. Return text or inline DOM from
 Other actions show their output below the actions.
 
 A provider can return `{ items, notice }` instead of an array to announce partial results.
+
+## Optional URL router
+
+Import `createRouter` from `src/router.js` for static-host compatible hash
+routes. The host owns route meanings and rendering.
+
+```js
+import { createRouter } from './src/router.js'
+const router = createRouter({
+  onChange(path) { renderPage(path) }
+})
+router.navigate('/search')
+router.navigate('/', { replace: true })
+// On teardown
+router.destroy()
+```
+
+The callback runs immediately with the initial route, then on changes,
+including browser Back and Forward. Encode user data with
+`encodeURIComponent` when constructing paths. The router is independent
+of mounted search shells and preserves the host's pathname and query.

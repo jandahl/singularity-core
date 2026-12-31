@@ -4,6 +4,7 @@
 <pre>Running…</pre>
 <iframe src="../index.html" width="360" height="640"></iframe>
 <script type="module">
+import { testRouter } from "./router.js"
 import { mount } from '../src/singularity.js'
 import { testModules } from './modules.js'
 const frame = document.querySelector('iframe')
@@ -68,6 +69,7 @@ window.onload = async () => {
     type('error')
     await wait(30)
     check(get('[data-sg=hint]').textContent.includes('retry'), 'Recoverable error')
+    testRouter(check)
     await testModules(check)
     report.textContent += '\nPASS'
   } catch (error) {
