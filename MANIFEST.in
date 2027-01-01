@@ -3,3 +3,4 @@ include src/interaction.js
 include src/*.js
 include src/*.css
 include tests/fixtures/navigation.json
+include src/*.txt

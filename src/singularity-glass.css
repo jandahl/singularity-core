@@ -1,0 +1,16 @@
+/* Decorative layer only. Hosts retain control of stacking and content. */
+.sg-glass-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+}
+@media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .sg-glass-surface { display: none !important; }
+}
+/* Keep the SVG content lens on one compositing layer in WebKit. Without
+   this, large live sources can show a vertical raster tile boundary. */
+.sg-glass-surface[data-liquid-glass-backend="svg-content"] {
+  transform: translateZ(0);
+}
