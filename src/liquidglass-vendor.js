@@ -1827,6 +1827,9 @@ var SvgContentInstance = class {
     this.#mutationObserver = new MutationObserver((records) => {
       for (const record of records) {
         const target = record.target;
+        // Local integration fix: removed source clones can deliver queued
+        // mutations after losing their glass-layer ancestor.
+        if (!target.isConnected) continue;
         if (target instanceof Element && target.closest("[data-liquid-glass], [data-liquid-glass-layer], [data-liquid-glass-overlay]")) {
           continue;
         }
@@ -1870,9 +1873,11 @@ var SvgContentInstance = class {
     )) {
       glass.remove();
     }
-    for (const node of clone.querySelectorAll("[id], [name]")) {
+    // Local integration fix: copied labels must not label live controls.
+    for (const node of clone.querySelectorAll("[id], [name], [for]")) {
       node.removeAttribute("id");
       node.removeAttribute("name");
+      node.removeAttribute("for");
     }
     if (isStyleable3(clone)) {
       clone.style.margin = "0";
@@ -1883,6 +1888,7 @@ var SvgContentInstance = class {
     clone.setAttribute("aria-hidden", "true");
     clone.removeAttribute("id");
     clone.removeAttribute("name");
+    clone.removeAttribute("for");
     this.#layer.appendChild(clone);
     this.#clone = clone;
     this.#position(surface);
