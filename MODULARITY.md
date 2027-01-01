@@ -1,5 +1,11 @@
 # Embedding and extending Singularity
 
+Python applications can serve the same browser modules from the installed
+distribution using `singularity_core.web.read_web_asset(name)`. Only names in
+`WEB_ASSETS` are accepted. Serve the assets together under one URL prefix with
+JavaScript and CSS content types so relative imports resolve. The assets are
+copied from `src/` when building the Python distribution.
+
 Use the [embedded example](examples/embedded.html) to try two shells with one provider. Serve the repository as described in the [README](README.md) and open [/examples/embedded.html](http://localhost:8000/examples/embedded.html). Each query, selection, timer and workspace belongs to its own root.
 
 ## What to bring into an application

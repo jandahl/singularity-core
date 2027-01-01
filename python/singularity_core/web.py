@@ -1,0 +1,15 @@
+"""Access the browser modules bundled in a Singularity Core distribution."""
+
+from importlib import resources
+
+WEB_ASSETS = frozenset({
+    "singularity.js", "interaction.js", "navigation.js", "tasks.js", "view.js",
+    "router.js", "singularity.css",
+})
+
+
+def read_web_asset(name: str) -> bytes:
+    """Read an allowlisted browser asset from the installed wheel."""
+    if name not in WEB_ASSETS:
+        raise FileNotFoundError(name)
+    return resources.files("singularity_core").joinpath("_web").joinpath(name).read_bytes()

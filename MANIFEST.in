@@ -1,3 +1,5 @@
 include src/engine-process.js
 include src/interaction.js
+include src/*.js
+include src/*.css
 include tests/fixtures/navigation.json
