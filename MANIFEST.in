@@ -1,0 +1,3 @@
+include src/engine-process.js
+include src/interaction.js
+include tests/fixtures/navigation.json

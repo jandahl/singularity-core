@@ -1,0 +1,12 @@
+[
+  {"event":{"type":"query","value":"star"},"expect":{"stage":"searching","query":"star","pendingId":1}},
+  {"event":{"type":"results","id":1,"items":[{"id":"a","actions":[{"id":"show","label":"Show"}]},{"id":"b","actions":[{"id":"show","label":"Show"}]}]},"expect":{"stage":"searching","index":0}},
+  {"event":{"type":"move","delta":1},"expect":{"index":1}},
+  {"event":{"type":"select"},"expect":{"stage":"selected","selectedId":"b"}},
+  {"event":{"type":"action","id":"show"},"expect":{"stage":"workspace","pendingId":2}},
+  {"event":{"type":"result","id":2,"value":"done"},"expect":{"output":"done"}},
+  {"event":{"type":"screen","name":"help"},"expect":{"screens":["help"]}},
+  {"event":{"type":"back"},"expect":{"stage":"workspace","screens":[]}},
+  {"event":{"type":"back"},"expect":{"stage":"selected","selectedId":"b"}},
+  {"event":{"type":"back"},"expect":{"stage":"searching","index":1,"query":"star"}}
+]
