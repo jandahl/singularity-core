@@ -73,3 +73,9 @@ Both methods may return promises. Pass the supplied AbortSignal to asynchronous 
 ## Check your changes
 
 Visit [the browser tests](http://127.0.0.1:8000/tests/) using the same server. Expect 16 checks and PASS. The first checks exercise the sample data, so update them when replacing the adapter. Also try the keyboard walkthrough above, switch themes, and check a narrow viewport.
+
+## Terminal frontends
+
+Singularity Core also provides a Node terminal renderer and a Python Textual
+frontend. Both use the shared interaction engine. See [TUI setup and API](TUI.md)
+for examples, packaging and migration guidance.

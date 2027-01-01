@@ -1,3 +1,4 @@
+import { initialState, transition } from './interaction.js'
 import { navigation } from './navigation.js'
 import { createTasks } from './tasks.js'
 import { createView, renderResult } from './view.js'
@@ -25,18 +26,25 @@ export function mount(root, provider, options = {}) {
   const searches = createTasks()
   const lifetime = new AbortController()
   const doc = root.ownerDocument
-  let origin, active
+  let origin, active, interaction = initialState()
+  function dispatch(event) {
+    const next = transition(interaction, event)
+    interaction = next.state
+    return next.effects
+  }
 
   function search(event) {
     tasks.cancel()
     const signal = searches.start()
     const query = input.value.trim()
+    dispatch({ type: 'query', value: input.value, composing: event?.isComposing })
+    const requestId = interaction.pending?.id
     const retain = options.retainResults && query && root.dataset.stage === 'searching' && results.childElementCount
     results.inert = Boolean(retain)
     if (!retain) results.replaceChildren()
     actions.replaceChildren()
     origin = active = null
-    stage(query ? 'searching' : 'idle')
+    stage(interaction.stage)
     if (!query) {
       hint.textContent = provider.hint
       return
@@ -46,9 +54,10 @@ export function mount(root, provider, options = {}) {
       hint.textContent = messages.searching
       try {
         const response = await provider.search(query, signal)
-        async function display(batch, append) {
+        function display(batch, append) {
           if (signal.aborted) return
           const items = Array.isArray(batch) ? batch : batch.items
+          dispatch({ type: append ? 'appendResults' : 'results', id: requestId, items, notice: batch.notice })
           const rows = doc.createDocumentFragment()
           for (const item of items) {
             rows.append(view.button(row(item, doc), button => select(item, button)))
@@ -62,12 +71,13 @@ export function mount(root, provider, options = {}) {
           let first = true
           for await (const batch of response) {
             if (signal.aborted) break
-            await display(batch, !first)
+            display(batch, !first)
             first = false
           }
-        } else await display(response, false)
+        } else display(response, false)
       } catch {
         if (signal.aborted) return
+        dispatch({ type: 'error', id: requestId, message: messages.searchError })
         results.inert = false
         if (!results.childElementCount) results.replaceChildren()
         hint.textContent = messages.searchError
@@ -77,11 +87,12 @@ export function mount(root, provider, options = {}) {
 
   function select(item, button) {
     tasks.cancel()
+    dispatch({ type: 'select', index: interaction.items.indexOf(item) })
     origin = button
     dialog?.setAttribute('aria-label', item.label)
     title.textContent = item.label
     view.context.replaceChildren(options.renderDetails?.(item, doc) ?? item.context ?? '')
-    stage('selected')
+    stage(interaction.stage)
     if (dialog) dialog.scrollTop = 0
     actions.replaceChildren(...item.actions.map(action =>
       view.button(action.label, tool => run(item, action, tool))))
@@ -90,9 +101,11 @@ export function mount(root, provider, options = {}) {
 
   async function run(item, action, tool) {
     const actionId = action.id
+    dispatch({ type: 'action', id: actionId })
+    const requestId = interaction.pending?.id
     const signal = tasks.start()
     active = tool
-    stage('workspace', active)
+    stage(interaction.stage, active)
     const full = action.presentation === 'fullscreen'
     view.context.hidden = actions.hidden = full
     if (full) back.focus()
@@ -100,20 +113,25 @@ export function mount(root, provider, options = {}) {
     try {
       const value = await provider.run(item, actionId, signal)
       if (signal.aborted) return
+      dispatch({ type: 'result', id: requestId, value })
       output.replaceChildren(renderOutput(value, { item, actionId, signal, document: doc }))
     } catch {
-      if (!signal.aborted) output.textContent = messages.actionError
+      if (!signal.aborted) {
+        dispatch({ type: 'error', id: requestId, message: messages.actionError })
+        output.textContent = messages.actionError
+      }
     }
   }
 
   function goBack() {
     tasks.cancel()
+    dispatch({ type: 'back' })
     if (!output.hidden) {
       view.context.hidden = actions.hidden = false
-      stage('selected')
+      stage(interaction.stage)
       active.focus()
     } else {
-      stage('searching')
+      stage(interaction.stage)
       describeResults()
       origin.focus()
     }

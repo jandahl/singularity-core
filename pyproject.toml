@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "singularity-core"
+version = "0.2.0"
+description = "Shared Singularity interaction engine and Textual frontend"
+requires-python = ">=3.9"
+
+[project.optional-dependencies]
+tui = ["textual>=0.60", "rich>=13"]
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+packages = ["singularity_core"]

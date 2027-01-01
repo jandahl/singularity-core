@@ -1,6 +1,17 @@
 import { mount } from '../src/singularity.js'
+import { initialState, transition } from '../src/interaction.js'
 
 export async function testModules(check) {
+  const trace = await fetch(new URL('./fixtures/navigation.json', import.meta.url)).then(response => response.json())
+  let state = initialState()
+  let matches = true
+  for (const { event, expect } of trace) {
+    state = transition(state, event).state
+    const observed = { ...state, pendingId: state.pending?.id, selectedId: state.selected?.id }
+    for (const [key, value] of Object.entries(expect))
+      if (JSON.stringify(observed[key]) !== JSON.stringify(value)) matches = false
+  }
+  check(matches, 'Shared navigation trace in browser')
   const left = document.createElement('section')
   const right = document.createElement('section')
   document.body.append(left, right)
@@ -83,6 +94,29 @@ export async function testModules(check) {
   back.click()
   check(!dialog.open && document.activeElement === modalRow, 'Restore result')
   modal.destroy()
+  let releaseBatch
+  const nextBatch = new Promise(resolve => { releaseBatch = resolve })
+  const stream = mount(left, {
+    async *search() {
+      yield [{ id: 'a', label: 'First', actions: [] }]
+      await nextBatch
+      yield [{ id: 'b', label: 'Second', actions: [{ id: 'show', label: 'Show' }] }]
+    },
+    run: item => item.id
+  }, 0)
+  const streamInput = left.querySelector('input')
+  streamInput.value = 'query'
+  streamInput.dispatchEvent(new Event('input'))
+  await new Promise(resolve => setTimeout(resolve, 20))
+  releaseBatch()
+  await new Promise(resolve => setTimeout(resolve, 20))
+  const streamRows = left.querySelectorAll('[data-sg=results] button')
+  check(streamRows.length === 2, 'Progressive batches append results')
+  streamRows[1].click()
+  left.querySelector('[data-sg=actions] button').click()
+  await Promise.resolve()
+  check(left.querySelector('[data-sg=output]').textContent === 'b', 'Progressive result selects its own action')
+  stream.destroy()
   left.innerHTML = `<input id="query"><p id="hint"></p><section id="results"></section>
     <article><button id="back"></button><h1 tabindex="-1"></h1><p id="context"></p>
     <div id="actions"></div><section id="output"></section></article>`
