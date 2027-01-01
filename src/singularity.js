@@ -22,12 +22,14 @@ export function mount(root, provider, options = {}) {
   const view = createView(root, options, messages)
   const { dialog, input, hint, results, title, actions, output, back, stage, describeResults } = view
   const tasks = createTasks()
+  const searches = createTasks()
   const lifetime = new AbortController()
   const doc = root.ownerDocument
   let origin, active
 
   function search(event) {
-    const signal = tasks.start()
+    tasks.cancel()
+    const signal = searches.start()
     const query = input.value.trim()
     const retain = options.retainResults && query && root.dataset.stage === 'searching' && results.childElementCount
     results.inert = Boolean(retain)
@@ -40,23 +42,34 @@ export function mount(root, provider, options = {}) {
       return
     }
     if (event?.isComposing) return
-    tasks.schedule(delay, async () => {
+    searches.schedule(delay, async () => {
       hint.textContent = messages.searching
       try {
         const response = await provider.search(query, signal)
-        const items = Array.isArray(response) ? response : response.items
-        if (signal.aborted) return
-        const rows = doc.createDocumentFragment()
-        for (const item of items) {
-          rows.append(view.button(row(item, doc), button => select(item, button)))
+        async function display(batch, append) {
+          if (signal.aborted) return
+          const items = Array.isArray(batch) ? batch : batch.items
+          const rows = doc.createDocumentFragment()
+          for (const item of items) {
+            rows.append(view.button(row(item, doc), button => select(item, button)))
+          }
+          results.inert = false
+          if (append) results.append(rows)
+          else results.replaceChildren(rows)
+          describeResults(batch.notice ?? '')
         }
-        results.inert = false
-        results.replaceChildren(rows)
-        describeResults(response.notice ?? '')
+        if (response?.[Symbol.asyncIterator]) {
+          let first = true
+          for await (const batch of response) {
+            if (signal.aborted) break
+            await display(batch, !first)
+            first = false
+          }
+        } else await display(response, false)
       } catch {
         if (signal.aborted) return
         results.inert = false
-        results.replaceChildren()
+        if (!results.childElementCount) results.replaceChildren()
         hint.textContent = messages.searchError
       }
     })
@@ -109,6 +122,7 @@ export function mount(root, provider, options = {}) {
   function destroy() {
     if (lifetime.signal.aborted) return
     lifetime.abort()
+    searches.cancel()
     tasks.cancel()
     view.context.hidden = actions.hidden = false
     view.clear()
