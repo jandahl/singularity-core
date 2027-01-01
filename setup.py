@@ -17,7 +17,7 @@ class BuildPython(build_py):
         web = Path(self.build_lib) / "singularity_core" / "_web"
         web.mkdir(parents=True, exist_ok=True)
         for source in Path("src").iterdir():
-            if source.suffix in (".js", ".css"):
+            if source.suffix in (".js", ".css", ".txt"):
                 shutil.copy2(source, web / source.name)
 
 

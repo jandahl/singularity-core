@@ -113,3 +113,17 @@ The callback runs immediately with the initial route, then on changes,
 including browser Back and Forward. Encode user data with
 `encodeURIComponent` when constructing paths. The router is independent
 of mounted search shells and preserves the host's pathname and query.
+
+## Optional glass surfaces
+
+Import `attachGlass` from `src/glass.js` and link
+`src/singularity-glass.css`. Insert a decorative, aria-hidden
+`.sg-glass-surface` inside a positioned host, below its interactive content.
+Pass an explicit backdrop outside the surface. The returned handle exposes
+`backend`, `set(options)` and `destroy()`. Destroy the handle before removing
+the surface. Host applications own source geometry and theme.
+
+The adapter uses LiquidGlassJS 0.12.0 under MIT. The published browser module
+and its lazy chunk are included in `src/` with their license and notices.
+Live source cloning has browser limits, so hosts should test real content and
+native dialogs on their supported engines.

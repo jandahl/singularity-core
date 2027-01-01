@@ -1,0 +1,11 @@
+/* Decorative layer only. Hosts retain control of stacking and content. */
+.sg-glass-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+}
+@media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .sg-glass-surface { display: none !important; }
+}

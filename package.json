@@ -7,8 +7,14 @@
     ".": "./src/singularity.js",
     "./router": "./src/router.js",
     "./interaction": "./src/interaction.js",
-    "./terminal": "./src/terminal.js"
+    "./terminal": "./src/terminal.js",
+    "./glass": "./src/glass.js",
+    "./glass.css": "./src/singularity-glass.css"
   },
-  "scripts": { "test": "node --test tests/*.test.js" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
