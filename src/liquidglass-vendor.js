@@ -1873,9 +1873,11 @@ var SvgContentInstance = class {
     )) {
       glass.remove();
     }
-    for (const node of clone.querySelectorAll("[id], [name]")) {
+    // Local integration fix: copied labels must not label live controls.
+    for (const node of clone.querySelectorAll("[id], [name], [for]")) {
       node.removeAttribute("id");
       node.removeAttribute("name");
+      node.removeAttribute("for");
     }
     if (isStyleable3(clone)) {
       clone.style.margin = "0";
@@ -1886,6 +1888,7 @@ var SvgContentInstance = class {
     clone.setAttribute("aria-hidden", "true");
     clone.removeAttribute("id");
     clone.removeAttribute("name");
+    clone.removeAttribute("for");
     this.#layer.appendChild(clone);
     this.#clone = clone;
     this.#position(surface);
