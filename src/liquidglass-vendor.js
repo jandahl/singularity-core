@@ -1827,6 +1827,9 @@ var SvgContentInstance = class {
     this.#mutationObserver = new MutationObserver((records) => {
       for (const record of records) {
         const target = record.target;
+        // Local integration fix: removed source clones can deliver queued
+        // mutations after losing their glass-layer ancestor.
+        if (!target.isConnected) continue;
         if (target instanceof Element && target.closest("[data-liquid-glass], [data-liquid-glass-layer], [data-liquid-glass-overlay]")) {
           continue;
         }

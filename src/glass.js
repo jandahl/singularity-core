@@ -42,7 +42,9 @@ export function attachGlass(surface, options = {}) {
     }
     observer = new MutationObserver(records => {
       if (frame || !records.some(record => {
-        if (ignored(record.target)) return false
+        // A clone may have been removed before its queued records arrive.
+        // Its former ancestor can no longer identify it as a glass layer.
+        if (!record.target.isConnected || ignored(record.target)) return false
         if (record.type === 'childList') {
           return [...record.addedNodes, ...record.removedNodes].some(node => !ignored(node))
         }
