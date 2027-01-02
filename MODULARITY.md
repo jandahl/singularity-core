@@ -131,3 +131,30 @@ The adapter uses LiquidGlassJS 0.12.0 under MIT. The published browser module
 and its lazy chunk are included in `src/` with their license and notices.
 Live source cloning has browser limits, so hosts should test real content and
 native dialogs on their supported engines.
+
+## Query routes and optional controls
+
+Use `createQueryRouter` from `src/query-router.js` for static-host query
+routes. Supply `read(url)`, `write(url, route)` and `onChange(route)`.
+The writer returns the updated URL or mutates its argument. Use `equals`
+for non-primitive route values. Navigation preserves the host's other URL
+parameters when the writer leaves them intact. Back and Forward publish
+changes once. Call `destroy()` to remove the listener.
+
+`src/controls.js` exports native search clearing, filter and link action
+builders. Supply localized labels, filter fields, and callbacks. Pass an
+AbortSignal to dispose listeners when replacing controls. Link actions take
+functions for the copied text and shared URL. Share falls back to copying the
+URL when the Web Share API is unavailable.
+
+`createWorkspaceDialog` from `src/workspace-dialog.js` creates a
+content-sized dialog with a pinned header. Supply a heading node, content,
+close label, dismissal callback and optional signal. The host shows the
+dialog and owns any opening or closing animation. Link `singularity.css`
+for the default layout and override `--sg-workspace-width` as needed.
+
+`setSimplePresentation(root, enabled)` from `src/presentation.js` marks
+a root for reduced effects. Apply it to the document element for a full-page
+app. New glass attachments inside that root are disabled. Hosts should destroy
+existing attachments when changing the preference and persist or encode the
+preference according to their own URL policy.

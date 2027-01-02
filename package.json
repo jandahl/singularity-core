@@ -6,6 +6,10 @@
   "exports": {
     ".": "./src/singularity.js",
     "./router": "./src/router.js",
+    "./query-router": "./src/query-router.js",
+    "./controls": "./src/controls.js",
+    "./workspace-dialog": "./src/workspace-dialog.js",
+    "./presentation": "./src/presentation.js",
     "./interaction": "./src/interaction.js",
     "./dialog-header": "./src/dialog-header.js",
     "./terminal": "./src/terminal.js",
