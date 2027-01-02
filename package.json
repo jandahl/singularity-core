@@ -7,6 +7,7 @@
     ".": "./src/singularity.js",
     "./router": "./src/router.js",
     "./interaction": "./src/interaction.js",
+    "./dialog-header": "./src/dialog-header.js",
     "./terminal": "./src/terminal.js",
     "./glass": "./src/glass.js",
     "./glass.css": "./src/singularity-glass.css"

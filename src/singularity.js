@@ -93,7 +93,7 @@ export function mount(root, provider, options = {}) {
     title.textContent = item.label
     view.context.replaceChildren(options.renderDetails?.(item, doc) ?? item.context ?? '')
     stage(interaction.stage)
-    if (dialog) dialog.scrollTop = 0
+    if (dialog) view.card.scrollTop = 0
     actions.replaceChildren(...item.actions.map(action =>
       view.button(action.label, tool => run(item, action, tool))))
     title.focus()

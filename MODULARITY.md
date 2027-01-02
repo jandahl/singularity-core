@@ -86,6 +86,10 @@ Releases use annotated `vMAJOR.MINOR.PATCH` tags on tested main commits.
 ## Optional entry dialog
 
 Pass `modal: true` to open the article in a native full-screen dialog.
+The dialog keeps its heading and back control outside the scrolling article.
+Applications can import `createDialogHeader(heading, close)` from
+`src/dialog-header.js` to use the same header for their own dialogs. Place the
+returned header before the scrolling content and link `singularity.css`.
 Set `--sg-glass` to tint its background. Return text or inline DOM from
 `renderDetails(item, document)` for the context paragraph. An action with
 `presentation: 'fullscreen'` replaces details and actions until Back.
