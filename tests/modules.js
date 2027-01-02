@@ -85,6 +85,8 @@ export async function testModules(check) {
   modalRow.click()
   const dialog = left.querySelector('dialog')
   const back = dialog.querySelector('button')
+  check(back.parentElement.matches('.sg-dialog-header') &&
+    dialog.querySelector(':scope > .sg-dialog-header h1'), 'Pinned modal header')
   check(dialog.open && back.textContent === 'Return' && dialog.textContent.includes('<literal>'), 'Localized modal')
   const tool = dialog.querySelector('[data-sg=actions] button')
   tool.click()
@@ -128,6 +130,13 @@ export async function testModules(check) {
   check(left.querySelector('#results strong').textContent === 'classic', 'Original markup and numeric delay')
   legacy.destroy()
   check(original === left.querySelector('input'), 'Preserve host markup on teardown')
+  const legacyBack = left.querySelector('#back')
+  legacyBack.setAttribute('aria-label', 'Original label')
+  const legacyModal = mount(left, provider, { modal: true, delay: 0 })
+  legacyModal.destroy()
+  check(legacyBack.getAttribute('aria-label') === 'Original label' &&
+    !legacyBack.classList.contains('sg-dialog-close') &&
+    left.querySelector('article').contains(legacyBack), 'Restore legacy modal controls')
   left.remove()
   right.remove()
 }
