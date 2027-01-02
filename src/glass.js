@@ -13,6 +13,9 @@ export function glassBackend(capabilities, hasSource) {
 }
 
 export function attachGlass(surface, options = {}) {
+  if (surface.closest('[data-sg-simple]')) {
+    return { backend: 'off', set() {}, destroy() {} }
+  }
   const { backdrop = null, backend, ...material } = options
   const source = typeof backdrop === 'string' ? surface.ownerDocument.querySelector(backdrop) : backdrop
   if (source && (source === surface || surface.contains(source))) {
